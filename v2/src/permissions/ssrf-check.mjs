@@ -95,6 +95,13 @@ function isPrivateIPv6(ip) {
         const v4 = lower.slice(7);
         if (isIPv4(v4)) return isPrivateIPv4(v4);
     }
+    // WHATWG URL normalizes ::ffff:a.b.c.d to ::ffff:HHHH:HHHH (and ::a.b.c.d to ::HHHH:HHHH)
+    const hex = lower.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hex) {
+        const hi = parseInt(hex[1], 16);
+        const lo = parseInt(hex[2], 16);
+        return isPrivateIPv4(`${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`);
+    }
     if (lower.startsWith('fe80:')) return true;        // fe80::/10 link-local
     if (lower.startsWith('fc') || lower.startsWith('fd')) return true; // fc00::/7 ULA
     if (lower.startsWith('ff')) return true;           // multicast
